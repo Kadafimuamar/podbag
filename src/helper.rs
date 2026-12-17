@@ -196,6 +196,10 @@ fn systemd_run_no_expand(systemd_run: &Path) -> bool {
     }
     let supported = Command::new(systemd_run)
         .arg("--version")
+        // SYSTEMD_COLORS=256 would prefix the banner with ANSI bytes and
+        // break the version parse; keep the probe monochrome. Probe only:
+        // the launched helper's environment is unchanged.
+        .env("SYSTEMD_COLORS", "off")
         .output()
         .ok()
         .filter(|out| out.status.success())
